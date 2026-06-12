@@ -1,0 +1,103 @@
+{
+	"info": {
+		"_postman_id": "d5fe96ef-5005-4895-978f-802d017b5663",
+		"name": "notifications",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Отправка сообщений",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{server}}/api/notifications/send?channel=sms&text=wefwef&users_ids[]=1&priority=low",
+					"host": [
+						"{{server}}"
+					],
+					"path": [
+						"api",
+						"notifications",
+						"send"
+					],
+					"query": [
+						{
+							"key": "channel",
+							"value": "sms"
+						},
+						{
+							"key": "text",
+							"value": "wefwef"
+						},
+						{
+							"key": "users_ids[]",
+							"value": "1"
+						},
+						{
+							"key": "priority",
+							"value": "low"
+						},
+						{
+							"key": "users_ids[]",
+							"value": "2",
+							"disabled": true
+						},
+						{
+							"key": "users_ids[]",
+							"value": "3",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Получение истории",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{server}}/api/notifications/history/1",
+					"host": [
+						"{{server}}"
+					],
+					"path": [
+						"api",
+						"notifications",
+						"history",
+						"1"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "server",
+			"value": "http://localhost",
+			"type": "default"
+		}
+	]
+}
