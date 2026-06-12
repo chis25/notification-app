@@ -1,0 +1,21 @@
+FROM php:8.5-fpm
+
+RUN apt-get update && apt-get install -y \
+    libpq-dev \
+    libzip-dev \
+    unzip \
+    git \
+    curl \
+    librabbitmq-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && docker-php-ext-install pdo_pgsql zip bcmath sockets \
+    && pecl install amqp redis \
+    && docker-php-ext-enable amqp redis
+
+WORKDIR /var/www
+
+COPY . .
+
+EXPOSE 9001
+
+CMD ["bash", "-c", "php artisan notifications:consume"]

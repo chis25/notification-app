@@ -1,0 +1,131 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app
+    container_name: notification-app
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+      - app_tmp:/tmp/laravel
+    environment:
+      - TMPDIR=/tmp/laravel
+    depends_on:
+      - postgres
+      - rabbitmq
+      - redis
+    networks:
+      - notification-network
+    restart: on-failure
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/worker
+    container_name: notification-worker
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+      - app_tmp:/tmp/laravel
+    environment:
+      - TMPDIR=/tmp/laravel
+    networks:
+      - notification-network
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: notification-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - notification-network
+    restart: on-failure
+
+  postgres:
+    image: postgres:18-alpine
+    container_name: notification-postgres
+    environment:
+      POSTGRES_DB: notifications
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      notification-network:
+        aliases:
+          - postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: on-failure
+
+  rabbitmq:
+    image: rabbitmq:4.2-management-alpine
+    container_name: notification-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      notification-network:
+        aliases:
+          - rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: on-failure
+
+  redis:
+    image: redis:8-alpine
+    container_name: notification-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      notification-network:
+        aliases:
+          - redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: on-failure
+
+networks:
+  notification-network:
+    name: notification-network
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  redis_data:
+    driver: local
+  app_storage:
+    driver: local
+  app_tmp:
+    driver: local
